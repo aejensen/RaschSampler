@@ -13,3 +13,6 @@ function(burn_in=100, n_eff=100, step=16,
     RET
 }
 
+is_whole_number <- function(x) {
+    is.numeric(x) && length(x) == 1L && is.finite(x) && x == trunc(x)
+}
