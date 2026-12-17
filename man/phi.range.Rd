@@ -13,7 +13,9 @@ phi.range(mat)
   \item{mat}{ a binary matrix }
 }
 \value{
-  the range of the inter-column correlations
+  The difference between the largest and smallest defined
+  inter-column correlations, or \code{NA} if no pair has a defined
+  correlation.
 }
 \examples{
 ctr <- rsctrl(burn_in = 10, n_eff = 5, step=10, seed = 123, tfixed = FALSE)
