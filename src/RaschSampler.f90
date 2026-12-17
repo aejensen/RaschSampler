@@ -46,6 +46,7 @@ subroutine sampler(n,k,inputmat,tfixed,burn_in,n_eff,step,seed,outputvec,ier)
       integer(kind(1)),parameter       :: nmax=4096,kmax=128,n_effmax=8191                          !***
       integer(kind(1)), allocatable    :: a(:),b(:),aold(:),bold(:),a_kol(:),b_kol(:),iwork(:)      !***
       integer(kind(1))                 :: i,j,m,kk2,kk3,it,krand,k2,k3,nhex,k2old,k3old,nhexold     !***
+      integer(kind(1))                 :: choices,choicesold
       integer(kind(1))                 :: x1,x2  ! x1 and x2 are reserved for the random generator  !***
       integer(kind(1))                 :: words_per_row, offset                                     !***
       integer(kind(1)),allocatable     :: hexmat(:,:),hexmatold(:,:)                                !***
@@ -164,17 +165,25 @@ subroutine sampler(n,k,inputmat,tfixed,burn_in,n_eff,step,seed,outputvec,ier)
             tngold=tng
             ! make a new matrix by switching one alternating hexagon
             call rand_integer42(it,nhex,x1,x2,krand)
-            call make_matrix3(it)
-            call update_pairs3(hexmat(1,it),hexmat(2,it),hexmat(3,it))
-            call update_pairs3(hexmat(2,it),hexmat(1,it),hexmat(3,it))
-            call update_pairs3(hexmat(3,it),hexmat(1,it),hexmat(2,it))
+            call make_matrix3(hexmatold(:,it))
+            ! Each pair inside the triple also changes on the third row.
+            ! Skip one partner per column so each such pair is updated once.
+            call update_pairs(hexmat(1,it),hexmat(2,it))
+            call update_pairs(hexmat(2,it),hexmat(3,it))
+            call update_pairs(hexmat(3,it),hexmat(1,it))
             call hexagon
             k2=count(tng(1:kk2))
             k3=k2+1 ! there is at least one alternating hexagon, vz, the one that just changed into its complement
-            if(k3old.lt.k3) then ! check if process possibly remains in the same state (Metropolis-Hastings)
-              call rand_integer42(m,k3,x1,x2,krand)
-              if(m.gt.k3old)then ! process remains in the same state
-                call make_matrix3(it) ! this restores the matrix
+            ! A particular hexagon is proposed with probability 1/(k3*nhex).
+            ! At k <= 128 each vertex has at most 63*64 incoming/outgoing
+            ! arc pairs, so k3*nhex <= 8129*(128*63*64/3) fits in 32 bits.
+            choicesold=k3old*nhexold
+            choices=k3*nhex
+            if(choicesold.lt.choices)then
+              call rand_integer42(m,choices,x1,x2,krand)
+              if(m.gt.choicesold)then
+                ! Re-enumeration can put a different triple at position it.
+                call make_matrix3(hexmatold(:,it))
                 k3=k3old
                 k2=k2old
                 a=aold
@@ -350,13 +359,13 @@ subroutine sampler(n,k,inputmat,tfixed,burn_in,n_eff,step,seed,outputvec,ier)
 
       end subroutine make_matrix
 
-      subroutine make_matrix3(it)
-        integer(kind(1)), intent(in)::it            !***
+      subroutine make_matrix3(vertices)
+        integer(kind(1)), intent(in)::vertices(3)
         integer(kind(1))            ::i,j,ii,jj     !***
         do i=1,2
-          ii=hexmat(i,it)
+          ii=vertices(i)
           do j=i+1,3
-            jj=hexmat(j,it)
+            jj=vertices(j)
             t_in(ii,jj)=.not.t_in(ii,jj)
             t_in(jj,ii)=.not.t_in(jj,ii)
           end do
@@ -400,25 +409,6 @@ subroutine sampler(n,k,inputmat,tfixed,burn_in,n_eff,step,seed,outputvec,ier)
           tng(jt)=a(jt)*b(jt).gt.0
         end do
       end subroutine update_pairs
-
-      subroutine update_pairs3(i,j,l)
-        integer(kind(1)),intent(in) :: i,j,l     !***
-        integer(kind(1)):: jt,m                  !***
-        do m=1,i-1
-          if(m.eq.j)cycle
-          if(m.eq.l)cycle
-          jt=(i-1)*(i-2)/2+m
-          call findab(t_in(1:n,i),t_in(1:n,m),i,m,a(jt),b(jt))
-          tng(jt)=a(jt)*b(jt).gt.0
-        end do
-        do m=i+1,k
-          if(m.eq.j)cycle
-          if(m.eq.l)cycle
-          jt=(m-1)*(m-2)/2+i
-          call findab(t_in(1:n,m),t_in(1:n,i),m,i,a(jt),b(jt))
-          tng(jt)=a(jt)*b(jt).gt.0
-        end do
-      end subroutine update_pairs3
 
       subroutine hexagon
         logical(logical1),dimension(3,3):: c       !***
