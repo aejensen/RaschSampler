@@ -58,11 +58,5 @@ Verhelst, N. D. (2008) An Efficient MCMC Algorithm to Sample Binary Matrices wit
 Verhelst, N. D., Hatzinger, R., and Mair, P. (2007) The Rasch Sampler. Journal of Statistical Software, Vol. 20, Issue 4, Feb 2007
 }
 \note{The current implementation allows for data matrices up to 4096 rows and 128 columns.
-      This can be changed by setting \code{nmax} and \code{kmax} in \code{RaschSampler.f90}
-      to values which are a power of 2. These values should also be changed in \code{rserror.R}.
-
-      For convenience, we reuse the Fortran code of package version 0.8-1 which cicumvents the
-      compiler bug in Linux distributions of GCC 4.3. In case of compilation errors (due to a bug in Linux distributions of GCC 4.3) please use
-      \code{RaschSampler.f90} from package version 0.8-1 and change \code{nmax} and \code{kmax}
-      accordingly (or use GCC 4.4).}
+      These limits are checked in both the R wrapper and the Fortran sampler.}
 \keyword{package}

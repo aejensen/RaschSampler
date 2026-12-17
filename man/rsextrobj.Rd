@@ -8,12 +8,12 @@
 rsextrobj(RSobj, start = 1, end = 8192)
 }
 \arguments{
-  \item{RSobj}{object as obtained from using \code{rsampler}}
-  \item{start}{number of the matrix to start with. When specifying 1
-              (the default value) the original input matrix is
-               included in the output object.
-              }
-  \item{end}{last matrix to be extracted. If \code{end}
+  \item{RSobj}{object returned by \code{rsampler} or \code{rsextrobj}}
+  \item{start}{integer position of the first matrix to extract, starting
+               at 1. The original matrix is included only if it is still
+               in \code{RSobj} and \code{start = 1}.}
+  \item{end}{integer position of the last matrix to extract, at least
+             \code{start}. If \code{end}
              is not specified, all matrices from \code{RSobj}
              are extracted (the maximal value is 8192, see
              \code{rsctrl}). If \code{end} is larger than
@@ -23,7 +23,7 @@ rsextrobj(RSobj, start = 1, end = 8192)
             }
 }
 \value{
-   A list of class \code{\link{RSmpl}} with components
+   A list of class \code{\link{RSmplext}} with components
   \item{n}{number of rows of the input matrix}
   \item{k}{number of columns of the input matrix}
   \item{inpmat}{the input matrix}
