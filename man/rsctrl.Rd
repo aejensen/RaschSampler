@@ -11,10 +11,9 @@ rsctrl(burn_in = 100, n_eff = 100, step = 16, seed = 0, tfixed = FALSE)
 }
 \arguments{
   \item{burn_in}{
-      the non-negative integer number of steps to
-      come close to a stationary distribution.
-      The default is \code{burn_in = 100}.
-      (The number of transitions is \code{burn_in * step}.)
+      the number of blocks discarded before recording samples.
+      This must be a non-negative integer and defaults to 100.
+      The number of discarded transitions is \code{burn_in * step}.
       }
   \item{n_eff}{
       the number of effective matrices, i.e.,
@@ -49,21 +48,23 @@ rsctrl(burn_in = 100, n_eff = 100, step = 16, seed = 0, tfixed = FALSE)
  \code{seed}, \code{tfixed}.,
 }
 \note{
-   If one of the components is incorrectly specified
-   the error function \code{rserror}
-   is called and some informations are printed. The ouput object
-   will not be defined.\cr\cr
+   Invalid controls result in an error. Each numeric control must be a
+   single integer within the range of R integers.\cr\cr
    The specification of \code{step} controls the sampling algorithm as follows:
-   If , e.g., \code{burn_in = 10}, \code{n_eff = 5}, and \code{step = 2},
+   For example, if \code{burn_in = 10}, \code{n_eff = 5}, and \code{step = 2},
    then during the burn in period \code{step * burn_in = 2 * 10}
    matrices are generated. After that, \code{n_eff * step = 5 * 2} matrices
    are generated and every second matrix of these last ten is returned from
-   \code{link{rsampler}}.\cr\cr
+   \code{\link{rsampler}}.\cr\cr
+   The chain can be periodic. For example, starting from \code{diag(2)}
+   the two possible matrices alternate at every transition. An even
+   \code{step} records only the starting matrix in this case. Use
+   \code{step = 1} to observe both states.\cr\cr
    \code{tfixed} has no effect if the input matrix is not quadratic,
       i.e., all matrix elements are considered free (unrestricted).
       If the input matrix is quadratic, and \code{tfixed = TRUE},
       the main diagonal of the matrix is considered as fixed.
-      On return from \code{link{rsampler}} all diagonal elements
+      On return from \code{\link{rsampler}} all diagonal elements
       of the generated matrices are set to zero.
       This specification applies, e.g.,
       to analyzing square incidence matrices
